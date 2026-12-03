@@ -13,6 +13,7 @@ class Property extends Model
     protected $fillable = [
         'title', 'description', 'price', 'location_id', 'type_id',
         'bedrooms', 'bathrooms', 'floor_area', 'status', 'admin_id',
+        'contact_phone', 'contact_email',
     ];
 
     public function location(): BelongsTo
@@ -42,6 +43,7 @@ class Property extends Model
             ->when($f['type_id'] ?? null, fn ($q, $v) => $q->where('type_id', $v))
             ->when($f['min_price'] ?? null, fn ($q, $v) => $q->where('price', '>=', $v))
             ->when($f['max_price'] ?? null, fn ($q, $v) => $q->where('price', '<=', $v))
+            ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($f['bedrooms'] ?? null, fn ($q, $v) => $q->where('bedrooms', '>=', $v))
             ->when($f['q'] ?? null, fn ($q, $v) => $q->where(
                 fn ($w) => $w->where('title', 'like', "%{$v}%")->orWhere('description', 'like', "%{$v}%")

@@ -208,6 +208,7 @@ http://127.0.0.1:8000/api
 |---|---|---|
 | POST | `/admin/login` | Admin login |
 | GET | `/admin/me` | Retrieve authenticated admin |
+| GET | `/admin/dashboard` | Property totals and dashboard chart data |
 | GET | `/admin/properties` | Retrieve admin property listings |
 | POST | `/admin/properties` | Create a property |
 | GET | `/admin/properties/{id}` | Retrieve a property |
@@ -215,6 +216,10 @@ http://127.0.0.1:8000/api
 | DELETE | `/admin/properties/{id}` | Delete a property |
 
 Admin endpoints require a valid Laravel Sanctum Bearer token, except the login endpoint.
+
+Admins can select an existing location or enter a new city and province while creating or editing a property. Matching locations are reused. Property phone and email contacts are optional and appear on the public details page when supplied. Each property can have one MP4, WebM, or MOV video, up to 50 MB; uploading a replacement removes the previous video. Admins can cancel selected photo or video uploads before saving, remove existing photos individually, and remove the current video.
+
+For video uploads, configure PHP with `upload_max_filesize=50M` and `post_max_size=100M`, then restart the PHP server. Ensure `php artisan storage:link` has been run so uploaded media can be served publicly.
 
 ## Property Price Estimator
 

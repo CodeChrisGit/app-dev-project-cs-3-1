@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pinoy HomeDream Finder — Frontend
 
-## Getting Started
+The frontend is a Next.js application for browsing and comparing properties, estimating property prices, and managing listings through an admin dashboard. It connects to the Laravel API and, for price estimates, the Flask machine-learning service.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js and npm
+- PHP and Composer
+- MySQL or MariaDB
+- Python and pip (for the price estimator)
+
+For detailed Laravel and Flask setup instructions, see the [backend README](../backend/README.md).
+
+## Setup
+
+From this directory, install the JavaScript dependencies:
+
+```powershell
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` from `.env.local.example` if it does not already exist. Set the API URL for your Laravel server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Before first use, configure the Laravel database and run its migrations and storage link from the `backend` directory:
 
-## Learn More
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+```
 
-To learn more about Next.js, take a look at the following resources:
+The migration adds property contact and video fields. The storage link is required for public property photos and videos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start each service in a separate PowerShell terminal from the repository root.
 
-## Deploy on Vercel
+**Terminal 1 — Laravel API**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+cd backend
+php artisan serve
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Terminal 2 — Flask price estimator**
+
+```powershell
+cd ml-service
+.\.venv\Scripts\Activate.ps1
+python app.py
+```
+
+If the Python environment has not been created yet, use the backend README's ML service setup steps first.
+
+**Terminal 3 — Next.js website**
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Pages
+
+| Route | Purpose |
+|---|---|
+| `/` | Home page |
+| `/listings` | Browse properties |
+| `/listings/[id]` | Property details, photos, video, and contact information |
+| `/compare` | Compare selected properties |
+| `/estimator` | Estimate property prices |
+| `/admin/login` | Admin sign-in |
+| `/admin` | Admin dashboard and property management |
+
+The seeded development admin account is `admin@dreamhome.test` with password `password`. Change the password before using the account outside local development.
+
+## Admin and property features
+
+- Dashboard summaries and charts show listing availability, property types, price ranges, and average price.
+- Admins can select an existing location or enter a city and province while creating or editing a property. Matching locations are reused.
+- Property phone numbers and email addresses are optional and appear on the public details page when provided.
+- Each property can have one MP4, WebM, or MOV video up to 50 MB. Admins can cancel a selected video before saving, remove the current video, or replace it.
+- Admins can add up to 8 photos per upload, up to 4 MB each. They can remove photos from the pending upload selection and mark existing photos for removal. If the main photo is removed, another existing photo is promoted when available.
+- Public property pages show the description, available photos and video, and contact details.
+- Photo hover effects and subtle page animations respect the visitor's reduced-motion preference.
+
+For uploads, configure PHP with `upload_max_filesize=50M` and `post_max_size=100M`, then restart the Laravel server. Run `php artisan storage:link` once so uploaded media can be served.
+
+## Available scripts
+
+```powershell
+npm run dev
+npm run lint
+npm run build
+npm run start
+```

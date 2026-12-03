@@ -14,6 +14,9 @@ class PropertyResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'price' => (float) $this->price,
+            'contact_phone' => $this->contact_phone,
+            'contact_email' => $this->contact_email,
+            'video' => $this->video_path ? asset('storage/'.$this->video_path) : null,
             'location' => $this->whenLoaded('location', fn () => [
                 'id' => $this->location->id,
                 'city' => $this->location->city,

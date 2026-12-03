@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EstimateController;
@@ -23,5 +24,6 @@ Route::post('/admin/login', [AuthController::class, 'login']);
 Route::middleware(['auth:sanctum', 'can:admin'])->prefix('admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/dashboard', AdminDashboardController::class);
     Route::apiResource('properties', AdminPropertyController::class)->names('admin.properties');
 });

@@ -221,6 +221,13 @@ Admins can select an existing location or enter a new city and province while cr
 
 For video uploads, configure PHP with `upload_max_filesize=50M` and `post_max_size=100M`, then restart the PHP server. Ensure `php artisan storage:link` has been run so uploaded media can be served publicly.
 
+## Production deployment notes
+
+- Set `APP_ENV=production`, `APP_DEBUG=false`, a unique `APP_KEY`, the production `APP_URL`, and your production database credentials. Do not use the development seeder in production.
+- Set `FRONTEND_URL` to the exact public URL of the deployed Next.js site so browser requests to the API are allowed by CORS.
+- Set `ML_SERVICE_URL` to the deployed Flask service URL. The Flask service must bind to `0.0.0.0` and use the platform-provided `PORT`.
+- Use persistent or object storage for uploaded property media. The default local public disk can be lost when an application instance is replaced.
+
 ## Property Price Estimator
 
 The estimator accepts four property inputs:

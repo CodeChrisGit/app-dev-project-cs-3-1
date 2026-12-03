@@ -109,6 +109,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Deploy
+
+For production deployment on Railway and Vercel, follow the [deployment guide](DEPLOYMENT.md). It covers the API, database, estimator, production admin account, CORS, and persistent upload storage.
+
 ## Features
 
 - Browse properties, view details, and compare listings.

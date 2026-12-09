@@ -1,7 +1,8 @@
-const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000/api';
-export const API_URL = /^https?:\/\//i.test(configuredApiUrl)
+const configuredApiUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+const apiOrigin = /^https?:\/\//i.test(configuredApiUrl)
   ? configuredApiUrl
   : `https://${configuredApiUrl}`;
+export const API_URL = apiOrigin.endsWith('/api') ? apiOrigin : `${apiOrigin}/api`;
 
 export type Location = { id: number; city: string; province: string };
 export type PropertyType = { id: number; name: string };

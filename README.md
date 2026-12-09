@@ -151,6 +151,8 @@ Enable the PHP PDO SQLite extension if the backend tests are configured to use S
 
 ## Deploy with Render Blueprint
 
+For the full step-by-step setup, see the [Render deployment guide](RENDER_DEPLOYMENT.md).
+
 The root [`render.yaml`](render.yaml) defines the Next.js frontend, Laravel API, and Flask estimator as free web services. In Render, create a new Blueprint from this repository and use the `singapore` region, or change the region for all three services to a supported region near your users and database.
 
 Before creating the Blueprint, generate a Laravel key from `backend/`:
@@ -159,7 +161,7 @@ Before creating the Blueprint, generate a Laravel key from `backend/`:
 php artisan key:generate --show
 ```
 
-Provide that value for `APP_KEY` when Render prompts for Blueprint environment variables. Also provide the host, database name, username, and password for an externally hosted MySQL database in the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` prompts. The Blueprint uses port `3306`; change `DB_PORT` if your provider requires another port. Ensure the database provider allows connections from Render.
+Provide that value for `APP_KEY` when Render prompts for Blueprint environment variables. Also provide the host, database name, username, and password for an externally hosted MySQL database in the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` prompts. `DB_HOST` must be the database provider's reachable hostname; do not use `localhost` or `127.0.0.1`, which refer to the API container on Render. A local XAMPP database is not reachable by Render. The Blueprint uses port `3306`; change `DB_PORT` if your provider requires another port. Ensure the database provider allows connections from Render.
 
 All three Render services use the free plan. The estimator is publicly reachable so the API can call it over HTTPS. Free Render services can sleep when idle and have limited monthly usage, so expect cold starts. Free services do not provide persistent disks: uploaded property photos and videos are stored on ephemeral local storage and can be lost when a service restarts or deploys. Use an external object-storage service if uploads must persist. The external MySQL database is separate from Render and may also have a cost.
 

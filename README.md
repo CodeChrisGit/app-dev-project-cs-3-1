@@ -148,3 +148,19 @@ php artisan test
 ```
 
 Enable the PHP PDO SQLite extension if the backend tests are configured to use SQLite.
+
+## Deploy with Render Blueprint
+
+The root [`render.yaml`](render.yaml) defines the Next.js frontend, Laravel API, and private Flask estimator. In Render, create a new Blueprint from this repository and use the `singapore` region, or change the region for all three services to a supported region near your users and database.
+
+Before creating the Blueprint, generate a Laravel key from `backend/`:
+
+```powershell
+php artisan key:generate --show
+```
+
+Provide that value for `APP_KEY` when Render prompts for Blueprint environment variables. Also provide the host, database name, username, and password for an externally hosted MySQL database in the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` prompts. The Blueprint uses port `3306`; change `DB_PORT` if your provider requires another port. Ensure the database provider allows connections from Render.
+
+The API service uses a paid instance because its 10 GB persistent disk stores uploaded property photos and videos. The Flask estimator is a private paid service; the frontend is configured on Render's free web-service plan. Render's persistent disk prevents uploads from being lost during deploys, but limits the API service to one instance. For horizontal scaling, use object storage instead.
+
+The Blueprint runs Laravel migrations before each API deploy and does not seed the development admin account. Create a production admin account with a unique password after deployment. `NEXT_PUBLIC_API_URL` is linked to the deployed API, and API CORS is enabled for the public frontend.

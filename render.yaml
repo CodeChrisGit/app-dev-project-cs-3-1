@@ -20,16 +20,11 @@ services:
     name: homedream-api
     runtime: docker
     region: singapore
-    plan: 0.5c-512mb
+    plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    preDeployCommand: php artisan migrate --force
     healthCheckPath: /up
-    disk:
-      name: property-media
-      mountPath: /var/www/html/storage/app/public
-      sizeGB: 10
     envVars:
       - key: PORT
         value: "10000"
@@ -68,20 +63,21 @@ services:
         value: public
       - key: CORS_ALLOWED_ORIGINS
         value: "*"
-      - key: ML_SERVICE_HOSTPORT
+      - key: ML_SERVICE_URL
         fromService:
-          type: pserv
+          type: web
           name: homedream-estimator
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
 
-  - type: pserv
+  - type: web
     name: homedream-estimator
     runtime: docker
     region: singapore
-    plan: 0.5c-512mb
+    plan: free
     rootDir: ml-service
     dockerfilePath: ./Dockerfile
     dockerContext: .
+    healthCheckPath: /health
     envVars:
       - key: PORT
         value: "10000"

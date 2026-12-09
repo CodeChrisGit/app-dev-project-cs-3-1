@@ -34,4 +34,4 @@ RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoload
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan storage:link --force && exec apache2-foreground"]
+CMD ["sh", "-c", "php artisan migrate --force && php artisan storage:link --force && exec apache2-foreground"]

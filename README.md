@@ -116,12 +116,12 @@ Open [http://localhost:3000](http://localhost:3000).
 - Admin dashboard with property totals, availability, property types, price ranges, and average price.
 - Create and edit listings; select an existing location or enter a city and province.
 - Add optional contact phone numbers and email addresses to listings.
-- Upload up to 8 photos per upload (1 MB each) and one MP4, WebM, or MOV video per property (up to 10 MB).
+- Upload up to 8 photos per upload (1 MB each) and one MP4, WebM, or MOV video per property (up to 50 MB).
 - Cancel selected photo or video uploads before saving; remove saved photos individually or remove/replace a property's video.
 - Public property pages display descriptions, photos, videos, and contact information.
 - Responsive layouts, image hover effects, and motion settings that respect reduced-motion preferences.
 
-For media uploads, configure PHP with `upload_max_filesize=10M` and `post_max_size=20M`. Restart the Laravel server after changing PHP settings.
+For media uploads, configure PHP with `upload_max_filesize=50M` and `post_max_size=100M`. Restart the Laravel server after changing PHP settings.
 
 ## Admin sign-in
 

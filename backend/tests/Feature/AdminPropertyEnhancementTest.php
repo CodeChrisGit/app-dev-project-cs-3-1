@@ -142,7 +142,7 @@ class AdminPropertyEnhancementTest extends TestCase
         $this->actingAs($admin, 'sanctum')
             ->post("/api/admin/properties/{$property->id}", [
                 '_method' => 'PUT',
-                'video' => UploadedFile::fake()->create('tour.mp4', 10241, 'video/mp4'),
+                'video' => UploadedFile::fake()->create('tour.mp4', 51201, 'video/mp4'),
             ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('video');

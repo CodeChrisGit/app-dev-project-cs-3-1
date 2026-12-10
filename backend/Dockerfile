@@ -20,7 +20,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && a2dissite 000-default \
-    && printf 'upload_max_filesize=10M\npost_max_size=20M\n' > /usr/local/etc/php/conf.d/uploads.ini
+    && printf 'upload_max_filesize=50M\npost_max_size=100M\n' > /usr/local/etc/php/conf.d/uploads.ini
 
 WORKDIR /var/www/html
 

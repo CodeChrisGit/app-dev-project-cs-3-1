@@ -6,7 +6,7 @@ import { getLocations, getTypes, Location, Property, PropertyType } from '@/lib/
 import { adminFetch, errorMessage } from '@/lib/admin';
 
 const MAX_IMAGE_SIZE = 1024 * 1024;
-const MAX_VIDEO_SIZE = 10 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 export default function PropertyForm({ initial }: { initial?: Property }) {
   const router = useRouter();
@@ -180,7 +180,7 @@ export default function PropertyForm({ initial }: { initial?: Property }) {
             const file = event.currentTarget.files?.[0] ?? null;
             if (file && file.size > MAX_VIDEO_SIZE) {
               setSelectedVideo(null);
-              setError('The property video must be 10 MB or smaller.');
+              setError('The property video must be 50 MB or smaller.');
             } else {
               setSelectedVideo(file);
               setError('');
@@ -188,7 +188,7 @@ export default function PropertyForm({ initial }: { initial?: Property }) {
             event.currentTarget.value = '';
           }}
         />
-        <small className="muted">MP4, WebM or MOV; up to 10 MB. A new upload replaces the current video.</small>
+        <small className="muted">MP4, WebM or MOV; up to 50 MB. A new upload replaces the current video.</small>
       </label>
 
       {selectedVideo && (

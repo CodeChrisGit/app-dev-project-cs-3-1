@@ -83,12 +83,12 @@ The seeded development admin account is `admin@dreamhome.test` with password `pa
 - Dashboard summaries and charts show listing availability, property types, price ranges, and average price.
 - Admins can select an existing location or enter a city and province while creating or editing a property. Matching locations are reused.
 - Property phone numbers and email addresses are optional and appear on the public details page when provided.
-- Each property can have one MP4, WebM, or MOV video up to 10 MB. Admins can cancel a selected video before saving, remove the current video, or replace it.
+- Each property can have one MP4, WebM, or MOV video up to 50 MB. Admins can cancel a selected video before saving, remove the current video, or replace it.
 - Admins can add up to 8 photos per upload, up to 1 MB each. They can remove photos from the pending upload selection and mark existing photos for removal. If the main photo is removed, another existing photo is promoted when available.
 - Public property pages show the description, available photos and video, and contact details.
 - Photo hover effects and subtle page animations respect the visitor's reduced-motion preference.
 
-For uploads, configure PHP with `upload_max_filesize=10M` and `post_max_size=20M`, then restart the Laravel server. Run `php artisan storage:link` once so uploaded media can be served.
+For uploads, configure PHP with `upload_max_filesize=50M` and `post_max_size=100M`, then restart the Laravel server. Run `php artisan storage:link` once so uploaded media can be served.
 
 ## Available scripts
 

@@ -43,6 +43,15 @@ def health():
     return jsonify(status="ok", features=FEATURES)
 
 
+@app.get("/")
+def index():
+    return jsonify(
+        status="ok",
+        service="homedream-estimator",
+        endpoints={"health": "/health", "predict": "/predict"},
+    )
+
+
 @app.post("/predict")
 def predict():
     data = request.get_json(silent=True) or {}

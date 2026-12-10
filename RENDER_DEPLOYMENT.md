@@ -5,7 +5,8 @@ This guide deploys the Next.js frontend, Laravel API, and Flask price estimator 
 ## What the free setup includes
 
 - Three Render web services, each configured with the `free` plan.
-- An external MySQL or MariaDB database. Render's free database offering may not provide MySQL, so the database is a separate provider and may have its own costs or limits.
+- A managed PostgreSQL database. The Blueprint creates it in the Singapore region and links its connection details to the API.
+- Render's free PostgreSQL database has a limited lifetime. Use a paid plan for persistent production data.
 - No persistent storage for uploaded property photos and videos on free web services. Those files can be lost when a service restarts or redeploys. Use an object-storage provider if uploads need to persist.
 - Free services may sleep while idle, causing slow first requests. Check Render's current free-plan quotas and availability; plans and limits can change.
 
@@ -13,19 +14,7 @@ This guide deploys the Next.js frontend, Laravel API, and Flask price estimator 
 
 Push the project to the GitHub repository you want Render to deploy. Keep `.env`, `.env.local`, database passwords, and other secrets out of Git. The Docker build contexts exclude local environment files.
 
-## 2. Create an external MySQL database
-
-Create a MySQL or MariaDB database with a provider that permits connections from Render. Record the connection details:
-
-- Hostname (`DB_HOST`) - use the provider's hostname, not `localhost` or `127.0.0.1`.
-- Port (`DB_PORT`) - usually `3306`; use the provider's value if different.
-- Database name (`DB_DATABASE`).
-- Username (`DB_USERNAME`).
-- Password (`DB_PASSWORD`).
-
-Create the database itself at the provider before deploying. Check that its plan permits external connections and allows Render's outbound connections. Keep the database in a region close to the Render services when possible.
-
-## 3. Generate the Laravel application key
+## 2. Generate the Laravel application key
 
 From the repository root, run this in PowerShell:
 
@@ -36,24 +25,16 @@ php artisan key:generate --show
 
 Copy the complete output (including `base64:`) for the `APP_KEY` prompt in the next step. Do not commit or share it.
 
-## 4. Create the Render Blueprint
+## 3. Create the Render Blueprint
 
 1. Sign in to Render and choose **New** > **Blueprint**.
 2. Connect the GitHub repository and select the branch containing `render.yaml`.
 3. Review the services. The Blueprint defines `homedream-frontend`, `homedream-api`, and `homedream-estimator`, in the Singapore region and on the free plan.
-4. When prompted, enter the following values for the API service:
-
-   | Variable | Value |
-   |---|---|
-   | `APP_KEY` | The generated Laravel key from step 3 |
-   | `DB_HOST` | Your database provider's hostname |
-   | `DB_DATABASE` | The database name you created |
-   | `DB_USERNAME` | The database username from the provider |
-   | `DB_PASSWORD` | The database password from the provider |
-
-   The Blueprint sets `DB_CONNECTION=mysql` and `DB_PORT=3306`. If your database uses another port, update `DB_PORT` in the API service's environment settings and keep the Blueprint in sync.
+4. When prompted, provide the generated Laravel key from step 2 as `APP_KEY`. The Blueprint creates a PostgreSQL database and supplies the API's `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` values automatically.
 
 5. Apply the Blueprint and wait for all three services to finish their first deployment. The API container runs database migrations at startup; its database must be reachable and credentials correct for it to become healthy.
+
+The new PostgreSQL database starts empty. Existing data in a MySQL database is not copied automatically; export and migrate it separately before switching production traffic.
 
 Other values are configured by the Blueprint: `APP_ENV=production`, `APP_DEBUG=false`, `PORT=10000`, database-backed session/cache/queue settings, and service links for `APP_URL` and `ML_SERVICE_URL`. The frontend API URL is linked to the API service; the frontend code adds `/api` when the linked URL does not already contain it. CORS initially allows all origins so the Blueprint can deploy before the frontend URL is known. After the first deployment, replace `CORS_ALLOWED_ORIGINS` in `render.yaml` with the frontend's exact origin (for example, `https://homedream-frontend.onrender.com`), commit the change, and apply the Blueprint update.
 
@@ -71,15 +52,15 @@ Use this path if you are not deploying from the Blueprint. If you already create
    | `PORT` | `10000` |
    | `APP_ENV` | `production` |
    | `APP_DEBUG` | `false` |
-   | `APP_KEY` | Generated Laravel key from step 3 above |
+   | `APP_KEY` | Generated Laravel key from step 2 above |
    | `APP_URL` | The backend's public Render URL, e.g. `https://homedream-api.onrender.com` |
    | `LOG_LEVEL` | `info` |
-   | `DB_CONNECTION` | `mysql` |
-   | `DB_HOST` | External database hostname |
-   | `DB_PORT` | `3306`, unless your database provider specifies another port |
-   | `DB_DATABASE` | Database name created in step 2 |
-   | `DB_USERNAME` | Database provider's username |
-   | `DB_PASSWORD` | Database provider's password |
+   | `DB_CONNECTION` | `pgsql` |
+   | `DB_HOST` | PostgreSQL database hostname |
+   | `DB_PORT` | `5432` |
+   | `DB_DATABASE` | PostgreSQL database name |
+   | `DB_USERNAME` | PostgreSQL database username |
+   | `DB_PASSWORD` | PostgreSQL database password |
    | `SESSION_DRIVER` | `database` |
    | `CACHE_STORE` | `database` |
    | `QUEUE_CONNECTION` | `database` |
@@ -89,10 +70,10 @@ Use this path if you are not deploying from the Blueprint. If you already create
 
    If the frontend or estimator is not deployed yet, deploy it first or update these URL values after those services have public URLs. Keep `APP_DEBUG=false` and do not use `*` for the final CORS origin.
 
-5. Click **Create Web Service** and monitor the deploy logs. The container runs `php artisan migrate --force` before starting Apache. A successful deployment requires the external MySQL database to be reachable and the credentials to be correct.
+5. Click **Create Web Service** and monitor the deploy logs. The container runs `php artisan migrate --force` before starting Apache. A successful deployment requires the PostgreSQL database to be reachable and the credentials to be correct.
 6. After deploy, confirm `https://<backend-service>.onrender.com/up` responds successfully, then test `https://<backend-service>.onrender.com/api/properties`.
 
-## 5. Check the deployment
+## 4. Check the deployment
 
 Open each service's **Settings** page in Render and copy its public URL. Check:
 
@@ -105,7 +86,7 @@ The estimator can take longer to answer after sleeping. Test a price estimate fr
 
 If a service fails, check its Render deploy/runtime logs. For database connection errors, recheck `DB_HOST`, `DB_PORT`, database credentials, and provider access rules. For frontend API errors, verify the frontend was rebuilt after the Blueprint environment variables were applied.
 
-## 6. Admin account and uploaded media
+## 5. Admin account and uploaded media
 
 The API container runs migrations but does not seed an administrator. Do **not** run `php artisan db:seed` on production as-is: the current seeder creates demo listings and an administrator with a publicly known development password. Create the production administrator once through a trusted SQL client connected to the hosted database:
 

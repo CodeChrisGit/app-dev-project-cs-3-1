@@ -10,7 +10,7 @@ The system also integrates a Python Flask machine learning service that uses a t
 
 - PHP
 - Laravel
-- MySQL / MariaDB
+- PostgreSQL
 - Laravel Sanctum
 - Python
 - Flask
@@ -52,9 +52,9 @@ ml-service/
 
 Before running the backend, install:
 
-- PHP
+- PHP with the `pdo_pgsql` extension enabled
 - Composer
-- MySQL or MariaDB (XAMPP)
+- PostgreSQL
 - Python
 - pip
 
@@ -79,11 +79,11 @@ composer install
 Copy `.env.example` to `.env` and configure the database:
 
 ```env
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=pinoy_dreamhome
-DB_USERNAME=root
+DB_USERNAME=postgres
 DB_PASSWORD=
 ```
 
@@ -101,13 +101,15 @@ php artisan key:generate
 
 ### 4. Create the database
 
-Create a MySQL database named:
+Create a PostgreSQL database named:
 
 ```text
 pinoy_dreamhome
 ```
 
-Make sure MySQL is running before proceeding.
+Make sure PostgreSQL is running before proceeding.
+
+Switching from MySQL does not copy existing records. Export and migrate any data you need to keep before using the PostgreSQL database.
 
 ### 5. Run migrations and seeders
 
@@ -293,7 +295,7 @@ Recommended tests:
 - Test admin property CRUD operations.
 - Submit property details to the price estimator.
 
-Make sure MySQL, Laravel, and Flask are running before testing the complete system.
+Make sure PostgreSQL, Laravel, and Flask are running before testing the complete system.
 
 ## Notes
 

@@ -14,7 +14,7 @@ A property discovery and price-estimation web application for the Philippines. V
 
 - Node.js and npm
 - PHP and Composer
-- MySQL or MariaDB
+- PostgreSQL
 - Python and pip
 
 ## First-time setup
@@ -79,7 +79,7 @@ NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
 
 ## Run locally
 
-Start each service in a separate PowerShell terminal from the project root. Ensure MySQL or MariaDB is running.
+Start each service in a separate PowerShell terminal from the project root. Ensure PostgreSQL is running.
 
 **Terminal 1 — Laravel API**
 
@@ -161,8 +161,8 @@ Before creating the Blueprint, generate a Laravel key from `backend/`:
 php artisan key:generate --show
 ```
 
-Provide that value for `APP_KEY` when Render prompts for Blueprint environment variables. Also provide the host, database name, username, and password for an externally hosted MySQL database in the `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` prompts. `DB_HOST` must be the database provider's reachable hostname; do not use `localhost` or `127.0.0.1`, which refer to the API container on Render. A local XAMPP database is not reachable by Render. The Blueprint uses port `3306`; change `DB_PORT` if your provider requires another port. Ensure the database provider allows connections from Render.
+Provide that value for `APP_KEY` when Render prompts for Blueprint environment variables. The Blueprint provisions a managed PostgreSQL database and connects it to the API automatically; no database host or credentials need to be entered. Render's free PostgreSQL databases have a limited lifetime, so choose an appropriate paid plan for a persistent production database.
 
-All three Render services use the free plan. The estimator is publicly reachable so the API can call it over HTTPS. Free Render services can sleep when idle and have limited monthly usage, so expect cold starts. Free services do not provide persistent disks: uploaded property photos and videos are stored on ephemeral local storage and can be lost when a service restarts or deploys. Use an external object-storage service if uploads must persist. The external MySQL database is separate from Render and may also have a cost.
+The web services use the free plan. The estimator is publicly reachable so the API can call it over HTTPS. Free Render services can sleep when idle and have limited monthly usage, so expect cold starts. Free services do not provide persistent disks: uploaded property photos and videos are stored on ephemeral local storage and can be lost when a service restarts or deploys. Use an external object-storage service if uploads must persist.
 
 The API container runs Laravel migrations each time it starts and does not seed the development admin account. Create a production admin account with a unique password after deployment. `NEXT_PUBLIC_API_URL` and `ML_SERVICE_URL` are linked to the deployed services, and API CORS is enabled for the public frontend.

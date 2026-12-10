@@ -6,7 +6,7 @@ The frontend is a Next.js application for browsing and comparing properties, est
 
 - Node.js and npm
 - PHP and Composer
-- MySQL or MariaDB
+- PostgreSQL
 - Python and pip (for the price estimator)
 
 For detailed Laravel and Flask setup instructions, see the [backend README](../backend/README.md).

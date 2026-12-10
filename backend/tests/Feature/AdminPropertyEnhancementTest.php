@@ -132,6 +132,38 @@ class AdminPropertyEnhancementTest extends TestCase
         Storage::disk('public')->assertMissing('properties/videos/old-tour.mp4');
     }
 
+    public function test_admin_cannot_upload_an_oversized_property_video(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $location = Location::create(['city' => 'Bacoor', 'province' => 'Cavite']);
+        $type = PropertyType::create(['type_name' => 'House and Lot']);
+        $property = $this->createProperty($admin, $location, $type);
+
+        $this->actingAs($admin, 'sanctum')
+            ->post("/api/admin/properties/{$property->id}", [
+                '_method' => 'PUT',
+                'video' => UploadedFile::fake()->create('tour.mp4', 10241, 'video/mp4'),
+            ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('video');
+    }
+
+    public function test_admin_cannot_upload_an_oversized_property_image(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $location = Location::create(['city' => 'Bacoor', 'province' => 'Cavite']);
+        $type = PropertyType::create(['type_name' => 'House and Lot']);
+        $property = $this->createProperty($admin, $location, $type);
+
+        $this->actingAs($admin, 'sanctum')
+            ->post("/api/admin/properties/{$property->id}", [
+                '_method' => 'PUT',
+                'images' => [UploadedFile::fake()->image('large.jpg', 1200, 1200)->size(1025)],
+            ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('images.0');
+    }
+
     public function test_admin_can_remove_a_property_video(): void
     {
         Storage::fake('public');

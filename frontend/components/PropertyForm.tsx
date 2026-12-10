@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { getLocations, getTypes, Location, Property, PropertyType } from '@/lib/api';
 import { adminFetch, errorMessage } from '@/lib/admin';
 
+const MAX_IMAGE_SIZE = 1024 * 1024;
+const MAX_VIDEO_SIZE = 10 * 1024 * 1024;
+
 export default function PropertyForm({ initial }: { initial?: Property }) {
   const router = useRouter();
   const [locations, setLocations] = useState<Location[]>([]);
@@ -174,11 +177,18 @@ export default function PropertyForm({ initial }: { initial?: Property }) {
           accept="video/mp4,video/webm,video/quicktime"
           disabled={saving}
           onChange={(event) => {
-            setSelectedVideo(event.currentTarget.files?.[0] ?? null);
+            const file = event.currentTarget.files?.[0] ?? null;
+            if (file && file.size > MAX_VIDEO_SIZE) {
+              setSelectedVideo(null);
+              setError('The property video must be 10 MB or smaller.');
+            } else {
+              setSelectedVideo(file);
+              setError('');
+            }
             event.currentTarget.value = '';
           }}
         />
-        <small className="muted">MP4, WebM or MOV; up to 50 MB. A new upload replaces the current video.</small>
+        <small className="muted">MP4, WebM or MOV; up to 10 MB. A new upload replaces the current video.</small>
       </label>
 
       {selectedVideo && (
@@ -215,15 +225,21 @@ export default function PropertyForm({ initial }: { initial?: Property }) {
           disabled={saving}
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
+            const oversized = files.filter((file) => file.size > MAX_IMAGE_SIZE);
+            const validFiles = files.filter((file) => file.size <= MAX_IMAGE_SIZE);
             const remainingSlots = Math.max(0, 8 - selectedImages.length);
-            setSelectedImages((current) => [...current, ...files.slice(0, remainingSlots)]);
+            setSelectedImages((current) => [...current, ...validFiles.slice(0, remainingSlots)]);
             if (files.length > remainingSlots) {
               setError('You can select up to 8 photos per upload.');
+            } else if (oversized.length > 0) {
+              setError('Each photo must be 1 MB or smaller.');
+            } else {
+              setError('');
             }
             event.currentTarget.value = '';
           }}
         />
-        <small className="muted">The first photo becomes the main photo. Up to 8 photos per upload, 4 MB each.</small>
+        <small className="muted">The first photo becomes the main photo. Up to 8 photos per upload, 1 MB each.</small>
       </label>
 
       {selectedImages.length > 0 && (

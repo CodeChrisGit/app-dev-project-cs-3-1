@@ -105,8 +105,8 @@ class PropertyController extends Controller
             'contact_phone' => ['nullable', 'string', 'max:40'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'images' => ['sometimes', 'array', 'max:8'],
-            'images.*' => ['image', 'max:4096'],
-            'video' => ['sometimes', 'file', 'mimes:mp4,webm,mov', 'max:51200'],
+            'images.*' => ['image', 'max:1024'],
+            'video' => ['sometimes', 'file', 'mimes:mp4,webm,mov', 'max:10240'],
             'remove_video' => ['sometimes', 'boolean'],
         ];
 

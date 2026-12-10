@@ -48,6 +48,8 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: LOG_LEVEL
         value: info
+      - key: LOG_CHANNEL
+        value: stderr
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_HOST
